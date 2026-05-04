@@ -1,8 +1,15 @@
+import { Navigate } from 'react-router-dom'
+import { LoginForm } from '../../features/auth/LoginForm'
+import { useAuth } from '../../app/providers/auth-context'
+
 export function LoginPage() {
-  return (
-    <section className="card">
-      <h1>Авторизация</h1>
-      <p className="muted">На этапе init это демонстрационная страница без backend-интеграции.</p>
-    </section>
-  )
+  const { isAuthenticated, isReady } = useAuth()
+  if (!isReady) {
+    return <section className="card">Проверка авторизации...</section>
+  }
+  if (isAuthenticated) {
+    return <Navigate to="/profile" replace />
+  }
+
+  return <LoginForm />
 }
