@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  MANAGER
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  username       String          @unique
+  email          String          @unique
+  password       String
+  role           UserRole        @default(USER)
+  createAt       DateTime        @default(now())
+  courses        Course[]
+  supportTickets SupportTicket[]
+}
+
+model Course {
+  id          Int     @id @default(autoincrement())
+  title       String
+  description String?
+  level       String
+  duration    String
+  price       Int
+  authorId    Int
+  author      User    @relation(fields: [authorId], references: [id])
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+enum SupportSenderType {
+  USER
+  MANAGER
+  SYSTEM
+}
+
+model SupportTicket {
+  id          Int                 @id @default(autoincrement())
+  userId      Int                 @unique
+  status      SupportTicketStatus @default(OPEN)
+  unreadCount Int                 @default(0)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  user        User                @relation(fields: [userId], references: [id])
+  messages    SupportMessage[]
+}
+
+model SupportMessage {
+  id         Int               @id @default(autoincrement())
+  ticketId   Int
+  senderType SupportSenderType
+  senderName String
+  text       String
+  createdAt  DateTime          @default(now())
+  ticket     SupportTicket     @relation(fields: [ticketId], references: [id])
+}
